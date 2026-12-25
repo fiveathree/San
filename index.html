@@ -218,6 +218,7 @@ p{margin:0}
 </head>
 <body>
 <div id="app"></div>
+<script src="save-transfer.js"></script>
 <script>
 'use strict';
 // ───────── 資料 ─────────
@@ -1695,6 +1696,7 @@ app.addEventListener('click', e => {
     case 'b-home': UI.sel = P().city; return render();
     case 't-start': if (UI.pick != null) startAs(UI.pick); return;
     case 't-auto': if (loadFrom(AUTO_KEY)) render(); return;
+    case 't-move': return openSaveTransfer({ id: 'san', name: '三國亂世錄', keys: [SAVE_KEY, AUTO_KEY], check: (k, g) => Array.isArray(g.cities) && g.cities.length > 0 && Number.isInteger(g.player) && g.player >= 0 });
     case 't-load': if (loadFrom(SAVE_KEY)) render(); return;
   }
 });
@@ -1734,7 +1736,7 @@ function renderTitle(repick) {
   const s = startLabel();
   app.innerHTML = `<div class="title wrap">
     <div class="title-head"><span class="big-seal">亂世錄</span><h1>三國亂世錄</h1><p class="muted">選擇任何一名武將，從在野之士、一介武將、一城太守到一方主公，走出自己的三國。</p>
-      ${!repick && (hasAuto || hasSave) ? `<span class="row">${hasAuto ? '<button class="btn small" id="t-auto">繼續遊戲</button>' : ''}${hasSave ? '<button class="btn small" id="t-load">讀取存檔</button>' : ''}</span>` : ''}</div>
+      ${!repick && (hasAuto || hasSave) ? `<span class="row">${hasAuto ? '<button class="btn small" id="t-auto">繼續遊戲</button>' : ''}${hasSave ? '<button class="btn small" id="t-load">讀取存檔</button>' : ''}<button class="btn small" id="t-move">匯出／匯入</button></span>` : ''}${!repick && !hasAuto && !hasSave ? '<span class="row"><button class="btn small" id="t-move">匯入存檔</button></span>' : ''}</div>
     ${repick ? `<p class="tctl"><b>${G.year}年${G.month}月</b>：選擇一名在世武將，繼續這個天下。</p>` : `<div class="scen">${SCENARIOS.map((sc, i) => `<button data-sc="${i}" aria-pressed="${i === G.sc}"><span class="muted num">${sc.year}年1月</span><b>${sc.name}</b><span class="desc">${sc.desc}</span></button>`).join('')}</div>`}
     <div class="row tctl">${repick ? '' : `<div class="tabs" title="武將壽命"><button data-life="hist" aria-pressed="${UI.life === 'hist'}">史實壽命</button><button data-life="long" aria-pressed="${UI.life === 'long'}">延長十五年</button></div>`}
       <div class="tabs">${[['all','全部'],['主公','君主'],['武將','武將'],['在野','在野']].map(([k, n]) => `<button data-tab="${k}" aria-pressed="${UI.tab === k}">${n}</button>`).join('')}</div>
